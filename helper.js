@@ -51,7 +51,6 @@ function fail(msg) {
   process.exit(1);
 }
 function validateOutputKeys(out) {
-  console.log({ out });
   if (typeof out !== 'object' || out === null || Array.isArray(out)) {
     fail('Output is not a JSON object');
   }
