@@ -1,7 +1,15 @@
-const MAX_BYTE = 5 * 1024 * 1024;
-
-const LOCAL_LLM_URL = 'http://127.0.0.1:1234';
-const MODEL = 'qwen3-4b-mlx';
+import {
+  MAX_BYTE,
+  LOCAL_LLM_URL,
+  MODEL,
+  LLM_TIMEOUT_MS,
+  SYS_PROMPT_V1,
+} from './utils.js';
+import {
+  callLLMWithTimeout,
+  extractJSON,
+  validateOutputKeys,
+} from './helper.js';
 
 let totalBytes = 0;
 let chunks = [];
@@ -19,7 +27,7 @@ process.stdin.on('data', (chunk) => {
   chunks.push(chunk);
 });
 
-process.stdin.on('end', () => {
+process.stdin.on('end', async () => {
   if (aborted) return;
   const buffer = Buffer.concat(chunks);
 
@@ -51,35 +59,79 @@ process.stdin.on('end', () => {
     console.log('No staged changes detected. Skipping analysis.');
     process.exit(0);
   }
-  console.log({ text });
-  const messages = [
-    {
-      role: 'system',
-      content:
-        'You are an expert chat assistant, which based on user input gives out an appropriate answer',
-    },
-    {
-      role: 'user',
-      content: text,
-    },
-  ];
-  fetch(`${LOCAL_LLM_URL}/v1/chat/completions`, {
-    method: 'POST',
-    body: JSON.stringify({
-      model: MODEL,
-      messages,
-      temperature: 0.7,
-      stream: false,
-    }),
-  }).then((r) => console.log({ r }));
-
-  let output = JSON.stringify({
+  let stats = {
     files_changed: filesChanged,
     files,
     lines_added: linesAdded,
     lines_removed: linesRemoved,
-  });
+  };
+  const combinedInput = `
+    CHANGE_METADATA:
+    ${JSON.stringify(stats, null, 2)}
 
-  process.stdout.write(output);
+    GIT_DIFF:
+    ${text}
+    `;
+  const messages = [
+    {
+      role: 'system',
+      content: SYS_PROMPT_V1,
+    },
+    {
+      role: 'user',
+      content: combinedInput,
+    },
+  ];
+  const data = await callLLMWithTimeout(
+    `${LOCAL_LLM_URL}/v1/chat/completions`,
+    {
+      model: MODEL,
+      messages,
+      temperature: 0,
+      max_tokens: -1,
+      stream: false,
+    },
+    LLM_TIMEOUT_MS
+  );
+  if (!data.ok) {
+    if (data?.reason === 'timeout') {
+      console.warn('LLM timed out. Continuing commit without AI check.');
+      process.exit(0);
+    } else {
+      console.warn('LLM Error', data?.error);
+      process.exit(0);
+    }
+  }
+  let parsed = '';
+  if (
+    data &&
+    data?.data?.choices &&
+    Array.isArray(data?.data?.choices) &&
+    data?.data?.choices.length > 0 &&
+    data?.data?.choices[0]?.message
+  ) {
+    const raw = data?.data?.choices?.[0]?.message?.content;
+    if (raw.trim().length === 0) {
+      console.log('All good');
+      process.exit(0);
+    }
+    parsed = extractJSON(raw);
+    if (!parsed) {
+      console.warn('⚠️ Could not parse LLM JSON output. Raw output:');
+      console.warn(raw);
+      process.exit(0);
+    }
+  }
+  parsed = validateOutputKeys(parsed);
+  process.stdout.write(JSON.stringify(parsed));
   process.exit(0);
 });
+
+// 🧙 Git Gandalf Review
+
+// Risk: HIGH
+
+// Issues:
+// - Possible auth bypass in retry logic
+
+// Decision: BLOCK
