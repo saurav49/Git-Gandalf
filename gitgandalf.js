@@ -124,7 +124,11 @@ process.stdin.on('end', async () => {
     }
   }
   parsed = validateOutputKeys(parsed);
-  parsed = outputFormatter(parsed);
-  process.stdout.write(parsed);
-  process.exit(0);
+  const formattedOutput = outputFormatter(parsed);
+  process.stdout.write(formattedOutput);
+  if (parsed.risk === 'HIGH') {
+    process.exit(1);
+  } else {
+    process.exit(0);
+  }
 });

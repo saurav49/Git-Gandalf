@@ -49,6 +49,18 @@ Even if:
 - Many lines were added
 - The change is architecturally large
 
+SEVERITY AGGREGATION RULE (VERY IMPORTANT):
+
+The top-level "risk" MUST be the highest severity found among the listed issues.
+
+That means:
+- If ANY issue is labeled HIGH → "risk" MUST be "HIGH"
+- Else if ANY issue is labeled MEDIUM → "risk" MUST be "MEDIUM"
+- Else → "risk" MUST be "LOW"
+
+You are NOT allowed to average, balance, or downscale the final risk.
+The highest severity always wins.
+
 Rules:
 
 1. "risk" must be exactly one of: LOW, MEDIUM, HIGH
