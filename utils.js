@@ -1,7 +1,7 @@
 const MAX_BYTE = 5 * 1024 * 1024;
 
 const LOCAL_LLM_URL = 'http://127.0.0.1:1234';
-const MODEL = 'qwen/qwen3-4b-thinking-2507';
+const MODEL = 'qwen/qwen3-4b-2507';
 // 'qwen3-4b-mlx'
 const LLM_TIMEOUT_MS = 5 * 60 * 1000;
 const EXPECTED_KEYS = ['risk', 'issues', 'summary'];
