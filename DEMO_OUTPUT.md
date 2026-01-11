@@ -4,6 +4,7 @@
 
 ```bash
 $ git add auth.js
+
 $ git commit -m "Add auth logic"
 
 🧙 Git Gandalf Review
@@ -67,7 +68,6 @@ LLM server is not responding (timeout after 30s).
 Proceeding without analysis for now.
 
 To fix: Check that LM Studio is running
-Test with: node healthcheck.js
 
 # Commit proceeds with warning - exit code 0
 ```
