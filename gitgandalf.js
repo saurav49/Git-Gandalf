@@ -9,6 +9,7 @@ import {
   callLLMWithTimeout,
   extractJSON,
   validateOutputKeys,
+  outputFormatter,
 } from './helper.js';
 
 let totalBytes = 0;
@@ -123,15 +124,7 @@ process.stdin.on('end', async () => {
     }
   }
   parsed = validateOutputKeys(parsed);
+  parsed = outputFormatter(parsed);
   process.stdout.write(JSON.stringify(parsed));
   process.exit(0);
 });
-
-// 🧙 Git Gandalf Review
-
-// Risk: HIGH
-
-// Issues:
-// - Possible auth bypass in retry logic
-
-// Decision: BLOCK

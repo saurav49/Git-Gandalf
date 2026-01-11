@@ -91,5 +91,22 @@ function validateOutputKeys(out) {
 
   return out;
 }
+function outputFormatter(parsed) {
+  console.log(parsed);
+  return `
+  🧙 Git Gandalf Review
+  
+  Risk: ${parsed.risk}
 
-export { callLLMWithTimeout, extractJSON, validateOutputKeys };
+  Issues:
+  ${
+    Array.isArray(parsed.issues) && parsed.issues.length > 0
+      ? parsed.issues.map((i) => `- ${i}`).join('\n')
+      : ''
+  }
+
+  Decision: ${parsed.risk === 'HIGH' ? 'BLOCK' : 'PASS'}
+  `;
+}
+
+export { callLLMWithTimeout, extractJSON, validateOutputKeys, outputFormatter };
