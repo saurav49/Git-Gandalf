@@ -67,12 +67,12 @@ process.stdin.on('end', async () => {
     lines_removed: linesRemoved,
   };
   const combinedInput = `
-    CHANGE_METADATA:
-    ${JSON.stringify(stats, null, 2)}
+      CHANGE_METADATA:
+      ${JSON.stringify(stats, null, 2)}
 
-    GIT_DIFF:
-    ${text}
-    `;
+      GIT_DIFF:
+      ${text}
+      `;
   const messages = [
     {
       role: 'system',
@@ -120,13 +120,12 @@ process.stdin.on('end', async () => {
     if (!parsed) {
       console.warn('⚠️ Could not parse LLM JSON output. Raw output:');
       console.warn(raw);
-      process.exit(0);
+      process.exit(1);
     }
   }
   parsed = validateOutputKeys(parsed);
   const formattedOutput = outputFormatter(parsed);
   process.stdout.write(formattedOutput);
-  console.log({ parsed: data?.data?.choices?.[0]?.message?.content });
   if (parsed.risk === 'HIGH') {
     process.exit(1);
   } else {
