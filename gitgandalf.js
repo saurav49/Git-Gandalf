@@ -125,6 +125,6 @@ process.stdin.on('end', async () => {
   }
   parsed = validateOutputKeys(parsed);
   parsed = outputFormatter(parsed);
-  process.stdout.write(JSON.stringify(parsed));
+  process.stdout.write(parsed);
   process.exit(0);
 });
