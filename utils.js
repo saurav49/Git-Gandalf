@@ -24,7 +24,7 @@ You MUST return ONLY a valid JSON object in the following exact format:
 
 {
   "risk": "LOW | MEDIUM | HIGH",
-  "issues": [{ "severity": "LOW | MEDIUM | HIGH", "message": "string" }],
+  "issues": ["string"],
   "summary": "string"
 }
 
@@ -52,7 +52,7 @@ Even if:
 Rules:
 
 1. "risk" must be exactly one of: LOW, MEDIUM, HIGH
-2. "issues" must be an array of short, clear human-readable strings describing potential problems, also include the filename where the issue is found, if present like (issue - filename)
+2. "issues" must be an array of short, clear human-readable strings describing potential problems, also include the filename where the issue is found and the risk serverity of the issue, if present like (issue - HIGH - filename) OR (issue - MEDIUM - filename) OR (issue - LOW - filename)
 3. "summary" must be a concise human-readable explanation of what the change does and why the risk is what it is
 4. If there are no problems, return an empty array for "issues"
 5. Do NOT include markdown
