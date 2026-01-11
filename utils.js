@@ -2,7 +2,6 @@ const MAX_BYTE = 5 * 1024 * 1024;
 
 const LOCAL_LLM_URL = 'http://127.0.0.1:1234';
 const MODEL = 'qwen/qwen3-4b-2507';
-// 'qwen3-4b-mlx'
 const LLM_TIMEOUT_MS = 5 * 60 * 1000;
 const EXPECTED_KEYS = ['risk', 'issues', 'summary'];
 const RISK_TYPE = new Set(['LOW', 'MEDIUM', 'HIGH']);
@@ -50,6 +49,16 @@ Even if:
 - Many lines were added
 - The change is architecturally large
 
+CRITICAL SECURITY RULE (VERY IMPORTANT):
+
+Any of the following MUST ALWAYS be classified as "HIGH" risk, even if the change is small or looks temporary:
+
+- Any authentication or authorization bypass
+- Any hardcoded backdoor, debug bypass, or secret override
+- Any code path that allows access based on a magic value, header, token, or string
+- Any hardcoded credentials, tokens, or admin conditions
+- Any code that weakens, skips, or short-circuits permission checks
+
 SEVERITY AGGREGATION RULE (VERY IMPORTANT):
 
 The top-level "risk" MUST be the highest severity found among the listed issues.
@@ -65,7 +74,9 @@ The highest severity always wins.
 Rules:
 
 1. "risk" must be exactly one of: LOW, MEDIUM, HIGH
-2. "issues" must be an array of short, clear human-readable strings describing potential problems, also include the filename where the issue is found and the risk serverity of the issue, if present like : issue (HIGH - filename) OR issue (MEDIUM - filename) OR issue (LOW - filename)
+2. "issues" must be an array of short, clear human-readable strings describing potential problems.
+   Each issue MUST include the filename and its severity in this exact format:
+   Issue description (HIGH|MEDIUM|LOW - filename)
 3. "summary" must be a concise human-readable explanation of what the change does and why the risk is what it is
 4. If there are no problems, return an empty array for "issues"
 5. Do NOT include markdown
@@ -107,16 +118,17 @@ MEDIUM:
 - Changes that could cause bugs but are unlikely to cause outages or data loss
 
 HIGH:
-- Changes involving:
-  - Authentication, authorization, permissions
-  - Payments, billing, subscriptions
-  - Data storage, deletion, migrations
-  - Security, crypto, secrets
-  - Concurrency, locking, state machines
-- Or changes that:
-  - Can cause data loss or corruption
-  - Can cause security issues
-  - Can cause outages or system instability
+- Any change to authentication, authorization, or permission checks
+- Any auth bypass, backdoor, debug override, or magic condition
+- Any hardcoded secrets, magic tokens, or magic headers
+- Payments, billing, subscriptions
+- Data storage, deletion, migrations
+- Security, crypto, secrets
+- Concurrency, locking, state machines
+- Or any change that can cause:
+  - Security vulnerabilities
+  - Data loss or corruption
+  - Outages or system instability
 - Or very large and complex changes to core production systems
 
 What to look for:
