@@ -126,6 +126,7 @@ process.stdin.on('end', async () => {
   parsed = validateOutputKeys(parsed);
   const formattedOutput = outputFormatter(parsed);
   process.stdout.write(formattedOutput);
+  console.log({ parsed: data?.data?.choices?.[0]?.message?.content });
   if (parsed.risk === 'HIGH') {
     process.exit(1);
   } else {
