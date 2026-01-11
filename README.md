@@ -5,6 +5,7 @@ Local LLM-powered pre-commit hook that blocks risky commits.
 ## Setup
 
 **Prerequisites:**
+
 - Node.js 18+ (requires native `fetch`)
 - Local LLM server running at `http://127.0.0.1:1234` with `qwen/qwen3-4b-2507` model
   - Recommended: [LM Studio](https://lmstudio.ai/)
@@ -59,10 +60,11 @@ git commit --no-verify -m "emergency fix"
 ## Configuration
 
 Edit `utils.js` to change:
-- `LOCAL_LLM_URL` - LLM endpoint
-- `MODEL` - Model name
-- `LLM_TIMEOUT_MS` - Request timeout
-- `MAX_BYTE` - Max diff size
+
+- `LOCAL_LLM_URL` - LLM endpoint (default: http://127.0.0.1:1234)
+- `MODEL` - Model name (default: qwen/qwen3-4b-2507)
+- `LLM_TIMEOUT_MS` - Request timeout (default: 60s)
+- `MAX_BYTE` - Max diff size (default: 5MB)
 
 ## Limitations
 

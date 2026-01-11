@@ -15,6 +15,7 @@ import {
 let totalBytes = 0;
 let chunks = [];
 let aborted = false;
+const startTime = Date.now();
 
 process.stdin.on('data', (chunk) => {
   totalBytes += chunk.length;
@@ -47,17 +48,30 @@ process.stdin.on('end', async () => {
   textArr.forEach((t) => {
     if (t.startsWith('diff --git')) {
       filesChanged += 1;
-      const parts = t.split(' ');
-      const filePath = parts[3].replace('b/', '');
-      files.push(filePath);
+      const match = t.match(/b\/(.+)$/);
+      if (match) {
+        files.push(match[1]);
+      }
     }
-    if (t.startsWith('-')) linesRemoved += 1;
-    else if (t.startsWith('+')) linesAdded += 1;
+    if (t.startsWith('---') || t.startsWith('+++') || t.startsWith('@@')) {
+      return;
+    }
+    if (t.startsWith('-') && !t.startsWith('--')) {
+      linesRemoved += 1;
+    } else if (t.startsWith('+') && !t.startsWith('++')) {
+      linesAdded += 1;
+    }
   });
   text = text.replace(/\r\n/g, '\n');
 
   if (text.trim().length === 0) {
     console.log('No staged changes detected. Skipping analysis.');
+    process.exit(0);
+  }
+
+  // Skip binary files
+  if (text.includes('Binary files')) {
+    console.log('Binary files detected. Skipping analysis.');
     process.exit(0);
   }
   let stats = {
@@ -96,10 +110,23 @@ process.stdin.on('end', async () => {
   );
   if (!data.ok) {
     if (data?.reason === 'timeout') {
-      console.warn('LLM timed out. Continuing commit without AI check.');
+      console.warn('⚠️  Git Gandalf Warning\n');
+      console.warn(
+        `LLM server is not responding (timeout after ${
+          LLM_TIMEOUT_MS / 1000
+        }s).`
+      );
+      console.warn('Proceeding without analysis for now.\n');
+      console.warn('To fix: Check that LM Studio is running');
       process.exit(0);
     } else {
-      console.warn('LLM Error', data?.error);
+      console.warn('⚠️  Git Gandalf Warning\n');
+      console.warn(
+        'LLM server error:',
+        data?.error?.message || 'Unknown error'
+      );
+      console.warn('Proceeding without analysis for now.\n');
+      console.warn('To fix: Check that LM Studio is running');
       process.exit(0);
     }
   }
@@ -126,6 +153,10 @@ process.stdin.on('end', async () => {
   parsed = validateOutputKeys(parsed);
   const formattedOutput = outputFormatter(parsed);
   process.stdout.write(formattedOutput);
+
+  const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
+  console.log(`⏱️  Analysis completed in ${elapsed}s\n`);
+
   if (parsed.risk === 'HIGH') {
     process.exit(1);
   } else {

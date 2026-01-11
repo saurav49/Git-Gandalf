@@ -2,12 +2,25 @@
   "name": "git-gandalf",
   "version": "1.0.0",
   "type": "module",
-  "description": "",
+  "description": "Local LLM-powered pre-commit hook that blocks risky commits",
   "main": "gitgandalf.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node test.js",
+    "install-hook": "./install-hook.sh"
   },
-  "keywords": [],
+  "keywords": [
+    "git",
+    "pre-commit",
+    "llm",
+    "code-review",
+    "security",
+    "gandalf",
+    "local-llm",
+    "commit-hook"
+  ],
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }
